@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ragi Disease Classification – Mandya Region</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f4f7f2;--surf:rgba(255,255,255,.62);--line:rgba(60,90,60,.14);--tx:#1f2e22;--mut:#5d6f60;--g:#4f7a54;--gl:#cfe3cd;--warn:#9a6b1f}
+[data-theme=dark]{--bg:#121a14;--surf:rgba(30,44,33,.6);--line:rgba(180,220,180,.14);--tx:#e3ede4;--mut:#93a796;--g:#8fc496;--gl:#2a4230;--warn:#e0b45c}
+*{box-sizing:border-box}html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.65 Inter,system-ui,sans-serif;color:var(--tx);background:radial-gradient(900px 500px at 85% -5%,var(--gl),transparent 70%),var(--bg);transition:background .4s,color .4s}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:600;line-height:1.2;margin:0}
+.wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+nav{display:flex;justify-content:space-between;align-items:center;padding:22px 0}
+nav a{color:var(--mut);text-decoration:none;margin-left:22px;font-size:15px}nav a:hover{color:var(--tx)}
+button{font:inherit;cursor:pointer}
+.tog{background:none;border:1px solid var(--line);color:var(--tx);border-radius:99px;padding:5px 14px;margin-left:22px}
+:focus-visible{outline:2px solid var(--g);outline-offset:3px}
+.hero{padding:56px 0 40px;max-width:640px}
+.hero h1{font-size:clamp(34px,5vw,52px);animation:rise .9s ease both}
+.hero p{color:var(--mut);margin:18px 0 0;max-width:52ch}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.glass{background:var(--surf);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:22px;padding:28px}
+.banner{background:rgba(224,180,92,.16);border:1px solid var(--warn);color:var(--warn);border-radius:12px;padding:10px 16px;margin-bottom:18px;font-size:14px}
+#drop{border:1.5px dashed var(--g);border-radius:16px;min-height:260px;display:grid;place-items:center;text-align:center;color:var(--mut);padding:20px;transition:background .25s;cursor:pointer}
+#drop.over{background:var(--gl)}#drop img{max-width:100%;max-height:300px;border-radius:12px}
+.btn{background:var(--g);color:var(--bg);border:0;border-radius:99px;padding:11px 26px;margin-top:18px;font-weight:500}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:28px}
+@media(max-width:760px){.grid{grid-template-columns:1fr}}
+#result{display:none;margin-top:32px}
+.top{font-size:30px;margin-bottom:4px}
+.bar{margin:12px 0}.bar span{display:flex;justify-content:space-between;font-size:14px;color:var(--mut)}
+.bar i{display:block;height:8px;border-radius:9px;background:var(--gl);overflow:hidden;margin-top:4px}
+.bar b{display:block;height:100%;width:0;background:var(--g);border-radius:9px;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.imgs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.imgs img{width:100%;border-radius:12px}
+.imgs small{color:var(--mut);display:block;text-align:center;margin-top:4px}
+dl{margin:0}dt{font-weight:500;margin-top:14px}dd{margin:2px 0 0;color:var(--mut)}
+section{padding:64px 0 10px}section h2{font-size:30px;margin-bottom:14px}
+section p{color:var(--mut);max-width:68ch}
+table{border-collapse:collapse;width:100%;font-size:14px;margin-top:14px}td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left}
+#cm{max-width:420px;width:100%;border-radius:12px;margin-top:16px}
+footer{padding:60px 0 40px;color:var(--mut);font-size:14px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav><b style="font-family:Fraunces,serif">Ragi AI</b><div><a href="#about">About</a><a href="#method">Methodology</a><a href="#perf">Performance</a><button class="tog" id="tog" aria-label="Toggle dark mode">Dark</button></div></nav>
+
+<header class="hero">
+<h1>Explainable AI-Based Ragi Disease Classification for the Mandya Region</h1>
+<p>Upload a photo of a single ragi leaf. The model names the likely disease and shows the part of the leaf it looked at to decide.</p>
+</header>
+
+<div class="glass" id="tool">
+{% if demo %}<div class="banner">Demo mode: no trained model found. Predictions below are not real. Run train.py on your dataset to switch this off.</div>{% endif %}
+<div id="drop" tabindex="0" role="button" aria-label="Choose or drop a leaf image">
+<div id="hint">Drop a leaf photo here, or click to choose one<br><small>JPG or PNG, one leaf in good light works best</small></div>
+</div>
+<input type="file" id="file" accept="image/*" hidden>
+<button class="btn" id="go" disabled>Analyse leaf</button> <span id="err" style="color:#b3402f;margin-left:12px"></span>
+
+<div id="result">
+<div class="grid">
+<div><h3 class="top" id="label"></h3><p id="conf" style="color:var(--mut);margin:0 0 14px"></p><div id="bars"></div></div>
+<div class="imgs"><div><img id="orig" alt="Uploaded leaf"><small>Your photo</small></div><div><img id="cam" alt="Grad-CAM heatmap"><small>Where the model looked</small></div></div>
+</div>
+<hr style="border:0;border-top:1px solid var(--line);margin:26px 0">
+<dl id="info"></dl>
+</div>
+</div>
+
+<section id="about"><h2>About the project</h2>
+<p>Ragi (finger millet) is a staple crop in Karnataka, and leaf diseases such as blast can cut yields sharply when they go unnoticed. This project helps farmers and students identify common leaf diseases from a photo, and explains each result visually.</p>
+<p><b style="color:var(--tx)">Vidyavardhaka College of Engineering (VVCE), Mysuru</b><br>Department of Computer Science and Engineering (AI &amp; ML)<br>Team: Mayur R, P S Charvi, Thanvika K P</p></section>
+
+<section id="method"><h2>Methodology</h2>
+<p>A MobileNetV2 network pre-trained on ImageNet is adapted to ragi leaves with transfer learning: first the new classification head is trained, then the top layers of the backbone are fine-tuned at a low learning rate. Images are split by original photo into training, validation and test sets so no photo appears in two sets, and class weights balance rarer diseases.</p>
+<p>Explainability uses Grad-CAM. It measures which regions of the leaf most increased the score of the predicted disease and overlays them as a heatmap. Warm colours mark the regions that mattered most.</p></section>
+
+<section id="perf"><h2>Model performance</h2><div id="perfbox"><p>No results yet. Train the model to see test accuracy, per-class scores and the confusion matrix here.</p></div></section>
+
+<footer>This tool supports, and does not replace, advice from an agriculture officer.</footer>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);let chosen=null;
+const root=document.documentElement;
+$('tog').onclick=()=>{const d=root.dataset.theme==='dark';root.dataset.theme=d?'light':'dark';$('tog').textContent=d?'Dark':'Light'};
+const drop=$('drop'),file=$('file');
+drop.onclick=()=>file.click();drop.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')file.click()};
+['dragover','dragenter'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>pick(e.dataTransfer.files[0]));file.onchange=()=>pick(file.files[0]);
+function pick(f){if(!f||!f.type.startsWith('image/')){$('err').textContent='Please choose an image file.';return}
+ chosen=f;$('err').textContent='';const u=URL.createObjectURL(f);drop.innerHTML='<img src="'+u+'" alt="Preview">';$('orig').src=u;$('go').disabled=false;$('result').style.display='none'}
+$('go').onclick=async()=>{const fd=new FormData();fd.append('image',chosen);$('go').disabled=true;$('go').textContent='Analysing…';$('err').textContent='';
+ try{const r=await fetch('/api/predict',{method:'POST',body:fd});const d=await r.json();if(!r.ok)throw new Error(d.error);show(d)}
+ catch(e){$('err').textContent=e.message||'Something went wrong. Try another image.'}
+ $('go').disabled=false;$('go').textContent='Analyse leaf'};
+function show(d){$('result').style.display='block';$('label').textContent=d.label;
+ $('conf').textContent=(d.confidence*100).toFixed(1)+'% confidence'+(d.demo?' (demo, not real)':'');$('cam').src=d.gradcam;
+ $('bars').innerHTML=Object.entries(d.scores).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="bar"><span><em style="font-style:normal">${k}</em><em style="font-style:normal">${(v*100).toFixed(1)}%</em></span><i><b data-w="${v*100}"></b></i></div>`).join('');
+ requestAnimationFrame(()=>requestAnimationFrame(()=>document.querySelectorAll('.bar b').forEach(b=>b.style.width=b.dataset.w+'%')));
+ const i=d.info||{};$('info').innerHTML=i.symptoms?`<dt>Symptoms</dt><dd>${i.symptoms}</dd><dt>Cause</dt><dd>${i.cause}</dd><dt>What to do</dt><dd>${i.treatment}</dd>`:'';
+ $('result').scrollIntoView({behavior:'smooth',block:'nearest'})}
+fetch('/api/metrics').then(r=>r.json()).then(m=>{if(!m)return;
+ const rows=Object.entries(m.per_class).map(([c,v])=>`<tr><td>${c}</td><td>${v.precision.toFixed(2)}</td><td>${v.recall.toFixed(2)}</td><td>${v['f1-score'].toFixed(2)}</td><td>${v.support}</td></tr>`).join('');
+ $('perfbox').innerHTML=`<p>Test accuracy: <b style="color:var(--tx)">${(m.accuracy*100).toFixed(1)}%</b> on ${m.n_test} held-out images (train ${m.n_train}, validation ${m.n_val}).</p><table><tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1</th><th>Images</th></tr>${rows}</table><img id="cm" src="/models/confusion_matrix.png" alt="Confusion matrix">`}).catch(()=>{});
+</script>
+</body>
+</html>

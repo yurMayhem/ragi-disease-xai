@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+dataset/
+contact_sheets/
+models/*.keras
+*.zip
